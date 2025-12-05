@@ -49,8 +49,17 @@ function getIssueDataAndWriteToClipboard(issueId)
         .replaceAll('{reporter}', issueReporter)
         .replaceAll('{assignee}', issueAssignee)
         .replaceAll('{url}', issueUrl)
-      
-        navigator.clipboard.writeText(outputText);
+
+        const htmlText = `<a href="${issueUrl}">${outputText}</a>`;
+        const blobText = new Blob([outputText], { type: 'text/plain' });
+        const blobHtml = new Blob([htmlText], { type: 'text/html' });
+        const data = [
+          new ClipboardItem({
+            [blobText.type]: blobText,
+            [blobHtml.type]: blobHtml,
+          }),
+        ];
+        navigator.clipboard.write(data);
     });
   });
 }
