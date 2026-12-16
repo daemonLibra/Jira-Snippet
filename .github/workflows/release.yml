@@ -22,6 +22,11 @@ on:
         description: 'Release-Version (z. B. 2.5.0) - leer = Version aus manifest.json'
         required: false
         default: ''
+      publish_only:
+        description: 'Nur Chrome-Publish ausfuehren (Draft bereits hochgeladen)'
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   build:
@@ -80,6 +85,9 @@ jobs:
           CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
           GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
           ZIP_PATH: dist/jira-snippet-chrome-${{ needs.build.outputs.version }}.zip
+          # PUBLISH_ONLY=true nur setzen, wenn bereits ein Draft hochgeladen ist
+          # (z. B. nach Nachbessern der Privacy Practices im Dashboard)
+          PUBLISH_ONLY: ${{ inputs.publish_only || 'false' }}
         run: node scripts/ci/publish-chrome.js
 
   publish-firefox-edge:
