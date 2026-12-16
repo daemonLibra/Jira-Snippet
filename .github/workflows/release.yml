@@ -26,10 +26,21 @@ on:
         type: boolean
         required: false
         default: false
-      browsers:
-        description: 'Welche Stores publishen: "all" oder kommagetrennt z. B. "chrome,firefox"'
+      publish_chrome:
+        description: 'Chrome Web Store publishen'
+        type: boolean
         required: false
-        default: 'all'
+        default: true
+      publish_firefox:
+        description: 'Firefox AMO publishen'
+        type: boolean
+        required: false
+        default: true
+      publish_edge:
+        description: 'Edge Add-ons publishen'
+        type: boolean
+        required: false
+        default: true
 
 jobs:
   build:
@@ -70,7 +81,7 @@ jobs:
 
   publish-chrome:
     needs: build
-    if: inputs.browsers == 'all' || contains(inputs.browsers, 'chrome')
+    if: inputs.publish_chrome
     runs-on: ubuntu-latest
     environment: release
     steps:
@@ -96,7 +107,7 @@ jobs:
 
   publish-firefox:
     needs: build
-    if: inputs.browsers == 'all' || contains(inputs.browsers, 'firefox')
+    if: inputs.publish_firefox
     runs-on: ubuntu-latest
     environment: release
     steps:
@@ -128,7 +139,7 @@ jobs:
 
   publish-edge:
     needs: build
-    if: inputs.browsers == 'all' || contains(inputs.browsers, 'edge')
+    if: inputs.publish_edge
     runs-on: ubuntu-latest
     environment: release
     steps:
