@@ -1,15 +1,14 @@
 # Release-Workflow: nur manuell startbar (Actions -> Release -> Run workflow).
 # Erzeugt pro Store ein eigenes Manifest (Chrome/Edge: MV3 service_worker,
 # Firefox: background.scripts + gecko-ID), packt die Extension und
-# veroeffentlicht sie in Chrome Web Store, Firefox AMO und Edge Add-ons.
+# veroeffentlicht sie je Store in einem eigenen Job.
 #
 # Voraussetzungen:
 #   - GitHub Environment "release" mit required reviewers (manuelle Freigabe)
 #   - Secrets im Environment "release":
-#       Chrome (Service Account, siehe developer.chrome.com/docs/webstore/service-accounts):
-#         CHROME_EXTENSION_ID, GCP_SERVICE_ACCOUNT_KEY (Key-JSON des Service Accounts;
-#         die SA-E-Mail muss im Web Store Developer Dashboard als Developer eingetragen sein)
-#       Firefox AMO: AMO_API_KEY, AMO_API_SECRET (AMO-ID steckt in manifest browser_specific_settings.gecko.id)
+#       Chrome (Service Account): CHROME_EXTENSION_ID, GCP_SERVICE_ACCOUNT_KEY (Key-JSON;
+#         SA-E-Mail muss im Web Store Developer Dashboard als Developer eingetragen sein)
+#       Firefox AMO: AMO_API_KEY, AMO_API_SECRET (AMO-ID = browser_specific_settings.gecko.id)
 #       Edge: EDGE_PRODUCT_ID, EDGE_CLIENT_ID, EDGE_CLIENT_SECRET, EDGE_API_KEY
 #   - manifest.json version muss hoeher sein als die aktuell live Version im Store
 
@@ -90,7 +89,7 @@ jobs:
           PUBLISH_ONLY: ${{ inputs.publish_only || 'false' }}
         run: node scripts/ci/publish-chrome.js
 
-  publish-firefox-edge:
+  publish-firefox:
     needs: build
     runs-on: ubuntu-latest
     environment: release
@@ -99,14 +98,58 @@ jobs:
         with:
           name: jira-snippet-${{ needs.build.outputs.version }}
           path: dist
-      - name: Firefox AMO und Edge Add-ons veroeffentlichen
-        uses: PlasmoHQ/bpp@v1
+      - name: Firefox-keys JSON bauen
+        id: keys
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          V=${{ needs.build.outputs.version }}
+          node -e "
+            const keys = { firefox: {
+              file: 'dist/jira-snippet-firefox-' + process.env.V + '.zip',
+              extId: 'jira-snippet@daemonlibra.github.io',
+              apiKey: process.env.AMO_API_KEY,
+              apiSecret: process.env.AMO_API_SECRET
+            }};
+            require('fs').writeFileSync('bpp-keys.json', JSON.stringify(keys));
+          " V="$V"
+          echo "keys=bpp-keys.json" >> "$GITHUB_OUTPUT"
+      - name: In Firefox AMO signieren & hochladen
+        uses: PlasmoHQ/bpp@v3
         with:
-          firefox-xpi-path: dist/jira-snippet-firefox-${{ needs.build.outputs.version }}.zip
-          firefox-api-key: ${{ secrets.AMO_API_KEY }}
-          firefox-api-secret: ${{ secrets.AMO_API_SECRET }}
-          edge-zip-path: dist/jira-snippet-edge-${{ needs.build.outputs.version }}.zip
-          edge-product-id: ${{ secrets.EDGE_PRODUCT_ID }}
-          edge-client-id: ${{ secrets.EDGE_CLIENT_ID }}
-          edge-client-secret: ${{ secrets.EDGE_CLIENT_SECRET }}
-          edge-api-key: ${{ secrets.EDGE_API_KEY }}
+          keys: ${{ steps.keys.outputs.keys }}
+
+  publish-edge:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: jira-snippet-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Edge-keys JSON bauen
+        id: keys
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_CLIENT_SECRET: ${{ secrets.EDGE_CLIENT_SECRET }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          V=${{ needs.build.outputs.version }}
+          node -e "
+            const keys = { edge: {
+              zip: 'dist/jira-snippet-edge-' + process.env.V + '.zip',
+              productId: process.env.EDGE_PRODUCT_ID,
+              clientId: process.env.EDGE_CLIENT_ID,
+              clientSecret: process.env.EDGE_CLIENT_SECRET,
+              apiKey: process.env.EDGE_API_KEY
+            }};
+            require('fs').writeFileSync('bpp-keys.json', JSON.stringify(keys));
+          " V="$V"
+          echo "keys=bpp-keys.json" >> "$GITHUB_OUTPUT"
+      - name: In Edge Add-ons hochladen
+        uses: PlasmoHQ/bpp@v3
+        with:
+          keys: ${{ steps.keys.outputs.keys }}
