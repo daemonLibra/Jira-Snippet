@@ -114,7 +114,7 @@ jobs:
             }};
             require('fs').writeFileSync('bpp-keys.json', JSON.stringify(keys));
           " V="$V"
-          echo "keys=bpp-keys.json" >> "$GITHUB_OUTPUT"
+          echo "keys=$(cat bpp-keys.json)" >> "$GITHUB_OUTPUT"
       - name: In Firefox AMO signieren & hochladen
         uses: PlasmoHQ/bpp@v3
         with:
@@ -146,7 +146,7 @@ jobs:
             }};
             require('fs').writeFileSync('bpp-keys.json', JSON.stringify(keys));
           " V="$V"
-          echo "keys=bpp-keys.json" >> "$GITHUB_OUTPUT"
+          echo "keys=$(cat bpp-keys.json)" >> "$GITHUB_OUTPUT"
       - name: In Edge Add-ons hochladen
         uses: PlasmoHQ/bpp@v3
         with:
