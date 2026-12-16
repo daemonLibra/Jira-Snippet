@@ -126,7 +126,7 @@ jobs:
           V="${{ needs.build.outputs.version }}"
           mkdir ext && cd ext && unzip -q "../dist/jira-snippet-firefox-$V.zip" && cd ..
           npx -y web-ext sign --source-dir ext --artifacts-dir dist \
-            --channel unlisted --verbose
+            --channel listed \n            --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET" --verbose
           echo "Signierter XPI:" && ls dist/*.xpi
 
   publish-edge:
