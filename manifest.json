@@ -4,6 +4,12 @@
   "version": "2.4",
   "description": "Jira Snippet: Quick copy add-on for customizable issue data. Integrates with Jira Cloud on Chrome, Firefox, Edge.",
   "homepage_url": "https://github.com/daemonLibra/JiraIssueCopyData",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "jira-snippet@daemonlibra.github.io",
+      "strict_min_version": "109.0"
+    }
+  },
   "author": "https://github.com/daemonLibra",
   "icons": {
     "48": "icons/logo_48.png"
