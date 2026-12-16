@@ -63,7 +63,8 @@ Setup once:
      als Developer hinzufügen) + Extension-ID → Secrets: `CHROME_EXTENSION_ID`,
      `GCP_SERVICE_ACCOUNT_KEY` (Inhalt der Key-JSON)
    - Firefox: AMO API key/secret (`browser_specific_settings.gecko.id` in `manifest.json`)
-   - Edge: Partner Center API credentials + product ID
+   - Edge (Add-ons API v1.1, no Azure AD app needed): `EDGE_PRODUCT_ID`, `EDGE_CLIENT_ID`,
+     `EDGE_API_KEY` – all generated in Partner Center under the product's Publish API page
 3. Run the workflow, optionally with an explicit `version` input (otherwise the
    version from `manifest.json` is used). The manifest version must be **higher**
    than the currently published version, otherwise the stores reject the upload.

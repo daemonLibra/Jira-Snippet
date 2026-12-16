@@ -9,7 +9,7 @@
 #       Chrome (Service Account): CHROME_EXTENSION_ID, GCP_SERVICE_ACCOUNT_KEY (Key-JSON;
 #         SA-E-Mail muss im Web Store Developer Dashboard als Developer eingetragen sein)
 #       Firefox AMO: AMO_API_KEY, AMO_API_SECRET (AMO-ID = browser_specific_settings.gecko.id)
-#       Edge: EDGE_PRODUCT_ID, EDGE_CLIENT_ID, EDGE_CLIENT_SECRET, EDGE_API_KEY
+#       Edge (API v1.1, kein Azure AD noetig): EDGE_PRODUCT_ID, EDGE_CLIENT_ID, EDGE_API_KEY
 #   - manifest.json version muss hoeher sein als die aktuell live Version im Store
 
 name: Release
@@ -134,7 +134,6 @@ jobs:
         env:
           EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
           EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
-          EDGE_CLIENT_SECRET: ${{ secrets.EDGE_CLIENT_SECRET }}
           EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
         run: |
           V=${{ needs.build.outputs.version }}
@@ -143,7 +142,6 @@ jobs:
               zip: 'dist/jira-snippet-edge-' + process.env.V + '.zip',
               productId: process.env.EDGE_PRODUCT_ID,
               clientId: process.env.EDGE_CLIENT_ID,
-              clientSecret: process.env.EDGE_CLIENT_SECRET,
               apiKey: process.env.EDGE_API_KEY
             }};
             require('fs').writeFileSync('bpp-keys.json', JSON.stringify(keys));
