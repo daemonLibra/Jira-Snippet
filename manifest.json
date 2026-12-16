@@ -6,7 +6,7 @@
   "homepage_url": "https://github.com/daemonLibra/JiraIssueCopyData",
   "browser_specific_settings": {
     "gecko": {
-      "id": "jira-snippet@daemonlibra.github.io",
+      "id": "{85d8c9a5-ffee-4579-a2d7-0e918122fa26}",
       "strict_min_version": "109.0"
     }
   },
