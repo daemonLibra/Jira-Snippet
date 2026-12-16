@@ -58,7 +58,10 @@ Setup once:
 1. Create a GitHub **environment** named `release` with required reviewers (manual approval).
 2. Store the store credentials as secrets in that environment (see the header
    comment in `.github/workflows/release.yml`):
-   - Chrome: OAuth client + refresh token + extension ID (Google Cloud Console + Web Store API)
+   - Chrome: **Service Account** (Google Cloud Console → Service Account anlegen, JSON-Key
+     generieren, Chrome Web Store API aktivieren, SA-E-Mail im Web Store Developer Dashboard
+     als Developer hinzufügen) + Extension-ID → Secrets: `CHROME_EXTENSION_ID`,
+     `GCP_SERVICE_ACCOUNT_KEY` (Inhalt der Key-JSON)
    - Firefox: AMO API key/secret (`browser_specific_settings.gecko.id` in `manifest.json`)
    - Edge: Partner Center API credentials + product ID
 3. Run the workflow, optionally with an explicit `version` input (otherwise the

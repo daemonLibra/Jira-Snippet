@@ -6,9 +6,11 @@
 # Voraussetzungen:
 #   - GitHub Environment "release" mit required reviewers (manuelle Freigabe)
 #   - Secrets im Environment "release":
-#       CHROME_EXTENSION_ID, CHROME_CLIENT_ID, CHROME_CLIENT_SECRET, CHROME_REFRESH_TOKEN
-#       AMO_API_KEY, AMO_API_SECRET (AMO_EXTENSION_ID steckt in manifest browser_specific_settings.gecko.id)
-#       EDGE_PRODUCT_ID, EDGE_CLIENT_ID, EDGE_CLIENT_SECRET, EDGE_API_KEY
+#       Chrome (Service Account, siehe developer.chrome.com/docs/webstore/service-accounts):
+#         CHROME_EXTENSION_ID, GCP_SERVICE_ACCOUNT_KEY (Key-JSON des Service Accounts;
+#         die SA-E-Mail muss im Web Store Developer Dashboard als Developer eingetragen sein)
+#       Firefox AMO: AMO_API_KEY, AMO_API_SECRET (AMO-ID steckt in manifest browser_specific_settings.gecko.id)
+#       Edge: EDGE_PRODUCT_ID, EDGE_CLIENT_ID, EDGE_CLIENT_SECRET, EDGE_API_KEY
 #   - manifest.json version muss hoeher sein als die aktuell live Version im Store
 
 name: Release
@@ -58,24 +60,40 @@ jobs:
           path: jira-snippet-*-${{ steps.version.outputs.version }}.zip
           retention-days: 7
 
-  publish:
+  publish-chrome:
     needs: build
     runs-on: ubuntu-latest
-    environment: release  # Secrets + manuelle Freigabe
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: jira-snippet-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Dependencies fuer Service-Account-Auth
+        run: npm install google-auth-library
+      - name: In Chrome Web Store hochladen & publishen (Service Account)
+        env:
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+          ZIP_PATH: dist/jira-snippet-chrome-${{ needs.build.outputs.version }}.zip
+        run: node scripts/ci/publish-chrome.js
+
+  publish-firefox-edge:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: jira-snippet-${{ needs.build.outputs.version }}
           path: dist
-
-      - name: In Chrome Web Store, Firefox AMO und Edge Add-ons veroeffentlichen
+      - name: Firefox AMO und Edge Add-ons veroeffentlichen
         uses: PlasmoHQ/bpp@v1
         with:
-          chrome-zip-path: dist/jira-snippet-chrome-${{ needs.build.outputs.version }}.zip
-          chrome-extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
-          chrome-client-id: ${{ secrets.CHROME_CLIENT_ID }}
-          chrome-client-secret: ${{ secrets.CHROME_CLIENT_SECRET }}
-          chrome-refresh-token: ${{ secrets.CHROME_REFRESH_TOKEN }}
           firefox-xpi-path: dist/jira-snippet-firefox-${{ needs.build.outputs.version }}.zip
           firefox-api-key: ${{ secrets.AMO_API_KEY }}
           firefox-api-secret: ${{ secrets.AMO_API_SECRET }}
