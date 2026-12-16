@@ -120,7 +120,7 @@ jobs:
           path: dist
       - name: Firefox-Build entpacken und mit web-ext signieren/hochladen
         env:
-          AMO_JWT_ISSUER: ${{ secrets.AMO_API_KEY }}
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
           AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
         run: |
           V="${{ needs.build.outputs.version }}"
