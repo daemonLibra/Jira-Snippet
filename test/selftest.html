@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Selftest</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>body { font-family: monospace; margin: 20px; } #result { font-size: 16px; white-space: pre-wrap; }</style>
+</head>
+<body>
+  <div id="result">RUNNING...</div>
+  <div id="app"></div>
+
+  <script>
+    // chrome-API-Stubs
+    window.chrome = {
+      runtime: { onMessage: { addListener: function () {} }, lastError: null },
+      storage: { local: {
+        get: function (key, cb) { if (typeof key === 'function') { key({}); } else { cb({}); } },
+        set: function (d, cb) { if (cb) cb(); }
+      } }
+    };
+    // fetch/clipboard-Stubs
+    window.fetch = function () {
+      return Promise.resolve({ json: function () {
+        return Promise.resolve({ key: 'TEST-123', fields: {
+          summary: 'Mock', description: 'desc', issuetype: { name: 'Task' },
+          priority: { name: 'High' }, status: { name: 'Open' },
+          reporter: { displayName: 'Reporter' }, assignee: { displayName: 'Assignee' } } });
+      } });
+    };
+    navigator.clipboard = { writeText: function () { return Promise.resolve(); } };
+  </script>
+  <script src="../scripts/storage-utils.js"></script>
+  <script src="../scripts/settings.js"></script>
+  <script src="../scripts/copybtn.js"></script>
+  <script>
+    var lines = [];
+    function log(s) { lines.push(s); document.getElementById('result').textContent = lines.join('\n'); }
+
+    function renderHeader() {
+      document.getElementById('app').innerHTML =
+        '<div class="hdr"><div><h1 data-testid="issue.views.issue-base.foundation.summary.heading">TEST-123 Mock issue</h1></div></div>';
+    }
+
+    renderHeader();
+
+    setTimeout(function () {
+      var btn = document.getElementById('CopyBtnJiraId');
+      if (!btn) { log('FAIL: Button nicht gefunden'); return; }
+      var r1 = btn.getBoundingClientRect();
+      var parentTag = btn.parentElement.className;
+      log('Button gefunden, parent=' + parentTag + ', rect.y=' + Math.round(r1.y));
+
+      btn.click(); // simuliert Nutzerklick
+      log('Nach Klick text="' + btn.textContent + '"');
+      var r2 = btn.getBoundingClientRect();
+      log('rect.y nach Klick=' + Math.round(r2.y) + (Math.abs(r2.y - r1.y) < 2 ? ' -> OK (keine Verschiebung)' : ' -> FAIL (Button springt!)'));
+
+      // Jira re-rendert den Header (React baut Knoten neu)
+      setTimeout(function () {
+        renderHeader();
+        setTimeout(function () {
+          var btn2 = document.getElementById('CopyBtnJiraId');
+          var count = document.querySelectorAll('#CopyBtnJiraId').length;
+          if (!btn2) { log('FAIL: Button nach Re-Render weg'); return; }
+          var r3 = btn2.getBoundingClientRect();
+          log('Nach Re-Render: buttons=' + count + ', rect.y=' + Math.round(r3.y) +
+              (count === 1 ? ' -> OK (genau 1 Button)' : ' -> FAIL (Duplikate!)'));
+          btn2.click();
+          log('Klick nach Re-Render text="' + btn2.textContent + '" -> ' +
+              (btn2.textContent.indexOf('copied') >= 0 ? 'OK (Handler lebt)' : 'FAIL'));
+          log('DONE');
+        }, 600);
+      }, 100);
+    }, 600);
+  </script>
+</body>
+</html>

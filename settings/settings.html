@@ -13,8 +13,13 @@
     <img src="../icons/logo_banner.png" alt="logo" class="logo">
     <p class="description">Click on a placeholder in the table below to insert it in the input field.
       You can also drag and drop the placeholders into the input field.</p>
-    <label class="input-label" for="format">Output Format:</label>
+    <label class="input-label" for="format">Default Output Format:</label>
     <input type="text" id="format" class="input" value="" placeholder="[{key}]  {title}">
+
+    <label class="input-label">Presets (radio = default for the main button; shown in the button dropdown):</label>
+    <div id="presets"></div>
+    <button class="save-button" id="add-preset" type="button">+ Add preset</button>
+
     <button class="save-button" id="save">Save</button>
     <table>
       <thead>

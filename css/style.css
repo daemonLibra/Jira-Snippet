@@ -13,6 +13,7 @@
     display: inline-block;
     margin-left:10px;
     cursor: pointer;
+    min-width: 110px;
   }
 
   .CopyBtnForJira:hover
@@ -20,9 +21,63 @@
     background: rgb(7, 71, 166);
   }
 
+  .JiraSnippetWrap {
+    position: relative;
+    display: inline-flex;
+    margin-left: 10px;
+  }
+
+  .JiraSnippetWrap .CopyBtnForJira {
+    margin-left: 0;
+  }
+
+  .JiraSnippetCaret {
+    display: inline-block;
+    margin-left: 6px;
+    cursor: pointer;
+    font-size: 0.85em;
+  }
+
+  .JiraSnippetMenu {
+    position: fixed;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    z-index: 999999;
+    min-width: 180px;
+    margin-top: 2px;
+  }
+
+  .JiraSnippetMenuItem {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: white;
+    color: #172b4d;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  .JiraSnippetMenuItem:hover {
+    background: #deebff;
+  }
+
+  .JiraSnippetMenuItem.active {
+    font-weight: 700;
+  }
+
   .center {
     display: block;
     margin-left: auto;
     margin-right: auto;
     width: 50%;
+  }
+
+  .JiraSnippetMenuSettings {
+    border-top: 1px solid #dfe1e6;
+    color: #5e6c84;
   }

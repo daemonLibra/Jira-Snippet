@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>[TEST-123] Mock issue – neues Jira-DOM (nur data-testid)</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f4f5f7; }
+    .jira-header { background: #fff; padding: 16px 24px; border-bottom: 1px solid #dfe1e6; }
+    .jira-header h1 { font-size: 20px; margin: 0; display: inline-block; }
+    .banner { background: #deebff; color: #172b4d; padding: 8px 24px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="banner">MOCK: simuliert Jira Cloud nach dem letzten Update – nur data-testid, keine gehashten Klassen. Header wird asynchron nach 1s gerendert.</div>
+  <div id="app"></div>
+
+  <script>
+    // chrome-API-Stubs, damit die Content-Skripte auf der Mock-Seite laufen
+    window.chrome = {
+      runtime: { onMessage: { addListener: function () {} }, lastError: null },
+      storage: { local: {
+        get: function (key, cb) { if (typeof key === 'function') { key({}); } else { cb({}); } },
+        set: function (d, cb) { if (cb) cb(); }
+      } }
+    };
+  </script>
+  <script src="../scripts/storage-utils.js"></script>
+  <script src="../scripts/settings.js"></script>
+  <script src="../scripts/copybtn.js"></script>
+  <script>
+    // Jira rendert asynchronously – Header erscheint erst nach 1 Sekunde
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      app.innerHTML =
+        '<div class="jira-header">' +
+          '<div data-testid="issue.views.issue-base.foundation.breadcrumbs.breadcrumb-current-issue-container">TEST-123</div>' +
+          '<div><h1 data-testid="issue.views.issue-base.foundation.summary.heading">Mock issue: Button-Test nach Jira-Update</h1></div>' +
+        '</div>';
+    }, 1000);
+  </script>
+</body>
+</html>

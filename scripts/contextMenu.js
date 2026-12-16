@@ -7,6 +7,13 @@ chrome.contextMenus.create({
     contexts: ["link"],
 });
 
+// Settings-Tab oeffnen, wenn der Content-Script danach fragt
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg && msg.openSettings) {
+    chrome.tabs.create({ url: chrome.runtime.getURL('settings/settings.html') });
+  }
+});
+
 chrome.contextMenus.onClicked.addListener((info, tab) => {
 if (info.menuItemId === "jira-snippet") {
     if(info.linkUrl.includes("/browse/"))

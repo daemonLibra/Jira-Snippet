@@ -98,3 +98,45 @@ body {
     display: block;
     margin: 0 auto 20px;
   }
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .preset-row .preset-name {
+    flex: 0 0 200px;
+    margin-bottom: 0;
+  }
+
+  .preset-row .preset-format {
+    flex: 1;
+    margin-bottom: 0;
+  }
+
+  .preset-delete {
+    background-color: #333;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .preset-delete:hover {
+    background-color: #a33;
+  }
+
+  #add-preset {
+    margin-bottom: 20px;
+  }
+
+  .preset-default-radio {
+    align-self: center;
+    margin: 0 4px 0 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }

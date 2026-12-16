@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>[TEST-456] Mock issue – altes Jira-DOM (nur gehashte Klassen)</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f4f5f7; }
+    .css-1pjflpu { background: #fff; padding: 16px 24px; border-bottom: 1px solid #dfe1e6; font-size: 20px; }
+    .banner { background: #ffebdd; color: #172b4d; padding: 8px 24px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="banner">MOCK: simuliert älteres Jira – nur legacy CSS-Klassen (Fallback-Pfad), kein data-testid.</div>
+  <div class="css-1pjflpu">Alte Ansicht: TEST-456 – Mock issue (legacy Klassen)</div>
+
+  <script>
+    window.chrome = {
+      runtime: { onMessage: { addListener: function () {} }, lastError: null },
+      storage: { local: {
+        get: function (key, cb) { if (typeof key === 'function') { key({}); } else { cb({}); } },
+        set: function (d, cb) { if (cb) cb(); }
+      } }
+    };
+  </script>
+  <script src="../scripts/storage-utils.js"></script>
+  <script src="../scripts/settings.js"></script>
+  <script src="../scripts/copybtn.js"></script>
+</body>
+</html>
