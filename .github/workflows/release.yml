@@ -111,31 +111,23 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: actions/download-artifact@v4
         with:
           name: jira-snippet-${{ needs.build.outputs.version }}
           path: dist
-      - name: Firefox-keys JSON bauen
-        id: keys
+      - name: Firefox-Build entpacken und mit web-ext signieren/hochladen
         env:
-          V: ${{ needs.build.outputs.version }}
-          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_JWT_ISSUER: ${{ secrets.AMO_API_KEY }}
           AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
         run: |
-          node -e '
-            const keys = { firefox: {
-              file: "dist/jira-snippet-firefox-" + process.env.V + ".zip",
-              extId: "jira-snippet@daemonlibra.github.io",
-              apiKey: process.env.AMO_API_KEY,
-              apiSecret: process.env.AMO_API_SECRET
-            }};
-            require("fs").writeFileSync("bpp-keys.json", JSON.stringify(keys));
-          '
-          echo "keys=$(cat bpp-keys.json)" >> "$GITHUB_OUTPUT"
-      - name: In Firefox AMO signieren & hochladen
-        uses: PlasmoHQ/bpp@v3
-        with:
-          keys: ${{ steps.keys.outputs.keys }}
+          V="${{ needs.build.outputs.version }}"
+          mkdir ext && cd ext && unzip -q "../dist/jira-snippet-firefox-$V.zip" && cd ..
+          npx -y web-ext sign --source-dir ext --artifacts-dir dist \
+            --channel unlisted --verbose
+          echo "Signierter XPI:" && ls dist/*.xpi
 
   publish-edge:
     needs: build

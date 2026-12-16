@@ -50,8 +50,9 @@ Tests (mock DOM, no browser needed):
 Releases run via GitHub Actions, **manually triggered** (Actions → Release → „Run workflow“).
 The build step generates a **per-store manifest** (`scripts/ci/build-store-manifests.js`):
 Chrome/Edge get an MV3 `service_worker` background, Firefox keeps `background.scripts`
-plus the `gecko` ID for AMO signing. Each store variant is zipped separately and
-published in one step via `PlasmoHQ/bpp` (Chrome Web Store, Firefox AMO, Edge Add-ons).
+plus the `gecko` ID for AMO signing. Each store variant is zipped separately and published per store in its own job:
+Chrome via service account (`scripts/ci/publish-chrome.js`), Firefox via
+`web-ext sign` (AMO), Edge via `PlasmoHQ/bpp`.
 
 Setup once:
 
